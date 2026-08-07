@@ -10,241 +10,265 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 app = FastAPI()
 
-# Simpan foto di memory
+# =========================
+# Penyimpanan sementara
+# =========================
 photos = []
 
+# =========================
+# Dashboard HTML
+# =========================
 HTML = """
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Deteksi Knalpot</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #0f0f0f; color: #fff; font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deteksi Knalpot</title>
 
-    header {
-      background: #1a1a1a;
-      border-bottom: 2px solid #ff4444;
-      padding: 16px 24px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
 
-    header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
+body{
+    background:#0f0f0f;
+    color:#fff;
+    font-family:'Segoe UI',sans-serif;
+    min-height:100vh;
+}
 
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #444;
-    }
+header{
+    background:#1a1a1a;
+    border-bottom:2px solid #ff4444;
+    padding:16px 24px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
 
-    .dot.active { background: #44ff44; }
+header h1{
+    font-size:20px;
+    font-weight:700;
+}
 
-    .status-bar {
-      background: #1a1a1a;
-      padding: 10px 24px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 13px;
-      color: #888;
-      border-bottom: 1px solid #2a2a2a;
-    }
+.dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#444;
+}
 
-    .badge {
-      background: #2a2a2a;
-      border-radius: 20px;
-      padding: 4px 12px;
-      font-size: 12px;
-    }
+.dot.active{
+    background:#44ff44;
+}
 
-    .badge.online {
-      background: #1a3a1a;
-      color: #44ff44;
-    }
+.status-bar{
+    background:#1a1a1a;
+    padding:10px 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    font-size:13px;
+    color:#888;
+    border-bottom:1px solid #2a2a2a;
+}
 
-    #count-badge {
-      background: #ff4444;
-      color: #fff;
-      border-radius: 20px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+.badge{
+    background:#2a2a2a;
+    border-radius:20px;
+    padding:4px 12px;
+    font-size:12px;
+}
 
-    main {
-      padding: 24px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+.badge.online{
+    background:#1a3a1a;
+    color:#44ff44;
+}
 
-    .section-title {
-      font-size: 13px;
-      color: #666;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      margin-bottom: 16px;
-    }
+#count-badge{
+    background:#ff4444;
+    color:#fff;
+    border-radius:20px;
+    padding:4px 12px;
+    font-size:12px;
+    font-weight:700;
+}
 
-    #latest-card {
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      min-height: 200px;
-    }
+main{
+    padding:24px;
+    max-width:1200px;
+    margin:0 auto;
+}
 
-    #latest-img-wrap {
-      width: 320px;
-      min-width: 320px;
-      background: #111;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 240px;
-    }
+.section-title{
+    font-size:13px;
+    color:#666;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    margin-bottom:16px;
+}
 
-    #latest-img {
-      max-width: 100%;
-      max-height: 100%;
-      display: none;
-    }
+#latest-card{
+    background:#1a1a1a;
+    border:1px solid #2a2a2a;
+    border-radius:12px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    min-height:220px;
+}
 
-    .no-photo {
-      text-align: center;
-      color: #444;
-    }
+#latest-img-wrap{
+    width:340px;
+    min-width:340px;
+    height:250px;
+    background:#111;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
 
-    #latest-info {
-      padding: 24px;
-      flex: 1;
-    }
+#latest-img{
+    max-width:100%;
+    max-height:100%;
+    display:none;
+}
 
-    #latest-label {
-      font-size: 22px;
-      font-weight: 700;
-      color: #ff4444;
-      margin-bottom: 8px;
-    }
+.no-photo{
+    text-align:center;
+    color:#444;
+}
 
-    #latest-db {
-      font-size: 28px;
-      font-weight: 700;
-      color: #44ff44;
-      margin-bottom: 8px;
-    }
+#latest-info{
+    padding:24px;
+    flex:1;
+}
 
-    #latest-time {
-      font-size: 14px;
-      color: #888;
-      margin-bottom: 16px;
-    }
+#latest-label{
+    font-size:24px;
+    font-weight:700;
+    color:#ff4444;
+    margin-bottom:10px;
+}
 
-    #latest-size {
-      font-size: 13px;
-      color: #666;
-      background: #2a2a2a;
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
+#latest-db{
+    font-size:34px;
+    font-weight:700;
+    color:#44ff44;
+    margin-bottom:10px;
+}
 
-    #grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
+#latest-time{
+    font-size:14px;
+    color:#aaa;
+    margin-bottom:16px;
+}
 
-    .card {
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
-      border-radius: 10px;
-      overflow: hidden;
-    }
+#latest-size{
+    font-size:12px;
+    color:#666;
+    background:#2a2a2a;
+    padding:4px 10px;
+    border-radius:6px;
+    display:inline-block;
+}
 
-    .card img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      display: block;
-      background: #111;
-    }
+#grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:16px;
+    margin-top:20px;
+}
 
-    .card-info {
-      padding: 10px 12px;
-    }
+.card{
+    background:#1a1a1a;
+    border:1px solid #2a2a2a;
+    border-radius:10px;
+    overflow:hidden;
+}
 
-    .card-db {
-      color: #44ff44;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
+.card img{
+    width:100%;
+    height:150px;
+    object-fit:cover;
+    display:block;
+}
 
-    .card-time {
-      font-size: 12px;
-      color: #888;
-    }
+.card-info{
+    padding:10px 12px;
+}
 
-    .empty-grid {
-      color: #444;
-      font-size: 14px;
-      padding: 20px 0;
-    }
-  </style>
+.card-db{
+    color:#44ff44;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.card-time{
+    font-size:12px;
+    color:#888;
+}
+
+.empty-grid{
+    color:#444;
+    font-size:14px;
+    padding:20px 0;
+}
+</style>
 </head>
+
 <body>
 
 <header>
-  <div class="dot" id="dot"></div>
-  <h1>🚗 DETEKSI KNALPOT</h1>
+<div class="dot active"></div>
+<h1>🚗 DETEKSI KNALPOT BISING</h1>
 </header>
 
 <div class="status-bar">
-  <span id="ws-badge" class="badge">● Menghubungkan...</span>
-  <span id="count-badge">0 Deteksi</span>
-  <span id="last-update" style="margin-left:auto">Menunggu data...</span>
+<span class="badge online">● Server Terhubung</span>
+<span id="count-badge">0 Deteksi</span>
+<span id="last-update" style="margin-left:auto">Menunggu data...</span>
 </div>
 
 <main>
 
-  <section style="margin-bottom:32px;">
-    <p class="section-title">📸 Foto Terbaru</p>
+<section style="margin-bottom:32px;">
+<p class="section-title">📸 Foto Terbaru</p>
 
-    <div id="latest-card">
+<div id="latest-card">
 
-      <div id="latest-img-wrap">
-        <div class="no-photo" id="no-photo-placeholder">
-          <div style="font-size:48px; margin-bottom:8px;">📷</div>
-          <p>Menunggu foto...</p>
-        </div>
+<div id="latest-img-wrap">
 
-        <img id="latest-img" alt="Foto terbaru">
-      </div>
+<div class="no-photo" id="placeholder">
+<div style="font-size:48px;margin-bottom:8px;">📷</div>
+<p>Belum ada foto</p>
+</div>
 
-      <div id="latest-info">
-        <div id="latest-label">Belum ada deteksi</div>
-        <div id="latest-db">-- dB</div>
-        <div id="latest-time">—</div>
-        <div id="latest-size"></div>
-      </div>
+<img id="latest-img" alt="Foto terbaru">
 
-    </div>
-  </section>
+</div>
 
-  <section>
-    <p class="section-title">🗂 Riwayat Deteksi</p>
-    <div id="grid"><p class="empty-grid">Belum ada riwayat.</p></div>
-  </section>
+<div id="latest-info">
+
+<div id="latest-label">Belum ada deteksi</div>
+<div id="latest-db">-- dB</div>
+<div id="latest-time">—</div>
+<div id="latest-size"></div>
+
+</div>
+
+</div>
+</section>
+
+<section>
+<p class="section-title">🗂 Riwayat Deteksi</p>
+<div id="grid">
+<p class="empty-grid">Belum ada riwayat.</p>
+</div>
+</section>
 
 </main>
 
@@ -252,112 +276,82 @@ HTML = """
 
 let lastCount = 0;
 
-async function poll() {
+async function loadData(){
 
-  try {
+    try{
 
-    const res = await fetch('/photos');
-    const photos = await res.json();
+        const res = await fetch('/photos');
+        const data = await res.json();
 
-    document.getElementById('ws-badge').textContent =
-      '● Server Terhubung';
+        document.getElementById('count-badge').innerText =
+            data.length + ' Deteksi';
 
-    document.getElementById('ws-badge').className =
-      'badge online';
+        if(data.length > 0){
 
-    document.getElementById('dot').className =
-      'dot active';
+            const latest = data[0];
 
-    if (photos.length !== lastCount) {
+            document.getElementById('placeholder').style.display = 'none';
 
-      lastCount = photos.length;
+            const img = document.getElementById('latest-img');
 
-      renderAll(photos);
+            img.src =
+                'data:image/jpeg;base64,' + latest.image;
+
+            img.style.display = 'block';
+
+            document.getElementById('latest-label').innerText =
+                '🚨 Knalpot Terdeteksi';
+
+            document.getElementById('latest-db').innerText =
+                latest.db + ' dB';
+
+            document.getElementById('latest-time').innerText =
+                '🕐 ' + latest.timestamp;
+
+            document.getElementById('latest-size').innerText =
+                latest.size + ' bytes';
+
+            document.getElementById('last-update').innerText =
+                'Update: ' + latest.timestamp;
+
+            const grid = document.getElementById('grid');
+
+            if(data.length > 1){
+
+                grid.innerHTML = data.slice(1).map(p => `
+
+                    <div class="card">
+
+                        <img src="data:image/jpeg;base64,${p.image}">
+
+                        <div class="card-info">
+
+                            <div class="card-db">🔊 ${p.db} dB</div>
+
+                            <div class="card-time">🕐 ${p.timestamp}</div>
+
+                        </div>
+
+                    </div>
+
+                `).join('');
+
+            }else{
+
+                grid.innerHTML =
+                    '<p class="empty-grid">Belum ada riwayat sebelumnya.</p>';
+            }
+        }
+
+    }catch(e){
+
+        console.log(e);
     }
 
-    document.getElementById('count-badge').textContent =
-      photos.length + ' Deteksi';
-
-    if (photos.length > 0) {
-
-      document.getElementById('last-update').textContent =
-        'Update: ' + photos[0].timestamp;
-    }
-
-  } catch(e) {
-
-    document.getElementById('ws-badge').textContent =
-      '● Server Terputus';
-
-    document.getElementById('ws-badge').className =
-      'badge';
-
-    document.getElementById('dot').className =
-      'dot';
-  }
-
-  setTimeout(poll, 2000);
+    setTimeout(loadData,2000);
 }
 
-function renderAll(photos) {
-
-  if (photos.length === 0) return;
-
-  const latest = photos[0];
-
-  const latestImg = document.getElementById('latest-img');
-
-  document.getElementById('no-photo-placeholder').style.display =
-    'none';
-
-  latestImg.src =
-    'data:image/jpeg;base64,' + latest.image;
-
-  latestImg.style.display =
-    'block';
-
-  document.getElementById('latest-label').textContent =
-    '🚨 Knalpot Terdeteksi!';
-
-  document.getElementById('latest-db').textContent =
-    latest.db + ' dB';
-
-  document.getElementById('latest-time').textContent =
-    '🕐 ' + latest.timestamp;
-
-  document.getElementById('latest-size').textContent =
-    latest.size + ' bytes';
-
-  const grid = document.getElementById('grid');
-
-  if (photos.length <= 1) {
-
-    grid.innerHTML =
-      '<p class="empty-grid">Belum ada riwayat sebelumnya.</p>';
-
-    return;
-  }
-
-  grid.innerHTML = photos.slice(1).map((p) => `
-
-    <div class="card">
-
-      <img src="data:image/jpeg;base64,${p.image}" alt="Deteksi">
-
-      <div class="card-info">
-
-        <div class="card-db">🔊 ${p.db} dB</div>
-
-        <div class="card-time">🕐 ${p.timestamp}</div>
-
-      </div>
-
-    </div>
-
-  `).join('');
-}
-
-poll();
+loadData();
 
 </script>
 
@@ -365,14 +359,23 @@ poll();
 </html>
 """
 
+# =========================
+# Dashboard
+# =========================
 @app.get("/", response_class=HTMLResponse)
 async def index():
     return HTML
 
+# =========================
+# API data foto
+# =========================
 @app.get("/photos")
 async def get_photos():
     return JSONResponse(photos)
 
+# =========================
+# Upload dari ESP32
+# =========================
 @app.post("/upload")
 async def upload(
     file: UploadFile = File(...),
@@ -408,6 +411,9 @@ async def upload(
         "timestamp": timestamp
     }
 
+# =========================
+# Menjalankan server
+# =========================
 if __name__ == "__main__":
 
     uvicorn.run(
@@ -416,4 +422,4 @@ if __name__ == "__main__":
         port=int(os.environ.get("PORT", 8080)),
         log_level="info"
     )
-
+```
